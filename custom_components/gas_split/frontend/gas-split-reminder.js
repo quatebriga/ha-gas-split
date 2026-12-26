@@ -8,9 +8,9 @@
   let hiddenAt = 0;
 
   const text = ({ days_left: left, last_day }) => {
-    const [year, month, day] = last_day.split("-").map(Number);
+    const date = last_day.split("-").reverse().join("/");
     const rest = left === 0 ? "<b>Danes je zadnji dan.</b>" : left === 1 ? "Ostane še <b>1 dan</b>." : `Ostanejo še <b>${left} dnevi</b>.`;
-    return `Rok za sporočanje stanja je <b>${day}. ${month}. ${year}</b>. ${left === 2 ? "Ostaneta še <b>2 dneva</b>." : rest}`;
+    return `Rok za sporočanje stanja je <b>${date}</b>. ${left === 2 ? "Ostaneta še <b>2 dneva</b>." : rest}`;
   };
 
   function show(reminder) {

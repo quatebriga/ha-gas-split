@@ -23,6 +23,12 @@ input:not([type=checkbox]){font:inherit;font-size:18px;height:48px;padding:0 12p
   border:1px solid var(--secondary-text-color);background:transparent;color:var(--primary-text-color);color-scheme:light}
 :host([dark]) input:not([type=checkbox]){color-scheme:dark}
 main input:not([type=checkbox]){font-size:22px;height:52px}
+.date{position:relative;display:block}
+.date input[name=date]{padding-right:52px}
+.date button{position:absolute;right:2px;top:2px;width:44px;height:44px;padding:0;background:none;color:var(--primary-text-color)}
+.date svg{display:block;margin:auto;width:22px;height:22px;fill:currentColor}
+.date input[type=date]{position:absolute;right:2px;bottom:0;width:44px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
+.preset{flex:1 1 100%;margin:-6px 0 0;font-size:13px}
 ::placeholder{color:var(--secondary-text-color);opacity:.75}
 .check{flex:1 1 100%;display:flex;align-items:center;gap:10px;color:var(--primary-text-color);cursor:pointer;min-height:32px}
 .check input{width:20px;height:20px;margin:0;accent-color:var(--primary-color);flex:none}
@@ -99,6 +105,7 @@ form:has(.year){display:block}form:has(.year) .error{margin:8px 0}
 .actions{flex:1 1 100%;display:flex;gap:20px;align-items:center;justify-content:flex-end}
 .actions .delete{margin-right:auto;color:var(--error-color,#db4437)}
 @media(max-width:700px){
+  .date input[name=date]:not([type=checkbox]){font-size:16px;padding:0 40px 0 10px}.date button{width:38px}
   .year td,.year th{padding:3px 5px}.year input:not([type=checkbox]){padding:0 6px;font-size:15px}.year .units button{padding:0 8px}
   main{padding:8px;gap:8px}section{padding:12px}
   .plot,.names{margin-left:36px}.totals{gap:10px 24px}.totals b{font-size:21px}
@@ -273,11 +280,19 @@ class GasSplitPanel extends HTMLElement {
   }
 
   _date(iso) {
-    return this._format(iso, { day: "numeric", month: "numeric", year: "numeric" });
+    const options = { day: "2-digit", month: "2-digit", year: "numeric", timeZone: this._hass.config?.time_zone };
+    return new Intl.DateTimeFormat("en-GB", options).format(new Date(iso));
   }
 
-  _day(iso) {
-    return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: this._hass.config?.time_zone }).format(new Date(iso));
+  // Vpisan datum DD/MM/LLLL v LLLL-MM-DD. Ločilo je lahko tudi pika. Neveljaven datum je null.
+  _parseDate(text) {
+    const match = text.trim().match(/^(\d{1,2})\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{4}|\d{2})\.?$/) || text.trim().match(/^(\d{2})(\d{2})(\d{4})$/);
+    if (!match) return null;
+    const [day, month, short] = match.slice(1).map(Number);
+    const year = short < 100 ? 2000 + short : short;
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+    return date.toISOString().slice(0, 10);
   }
 
   _days(value) {
@@ -454,10 +469,12 @@ class GasSplitPanel extends HTMLElement {
         const missing = !bill && (m.net === null || !m.calorific_entered);
         const amount = m.gross !== null ? `<b>${this._n(m.gross, 2)} €</b>` : "";
         const enter = missing && m.used ? `<small><button class="link" data-edit="${m.at}" data-field="${m.end_m3 === null ? "end" : m.net === null ? "net" : "calorific"}">Vnesi račun</button></small>` : "";
+        const start = !bill && !m.used && months.filter((x) => x.source === "reading").length === 1;
+        const used = start ? `<button class="link" data-edit="${m.at}" data-field="start">Vnesi začetno stanje</button>` : "–";
         return `<tr class="${open ? "opened" : ""}">
           <td><button class="toggle" data-toggle="${m.month}" aria-expanded="${open}"><span>${this._title(m.month)}${mark}<small>${m.used ? this._days(m.days) : "začetno stanje"}</small></span></button></td>
           <td data-label="Odčitek"><span>${bill ? `<small>z računa</small>` : `${this._meter(m.m3)} m³<small>${this._date(m.at)}</small>`}</span></td>
-          <td data-label="Poraba (kWh)"><span>${m.used ? `<b>${this._n(m.used.kwh)}</b><small>${this._n(m.used.m3)} m³</small>` : "–"}</span></td>
+          <td data-label="Poraba (kWh)"><span>${m.used ? `<b>${this._n(m.used.kwh)}</b><small>${this._n(m.used.m3)} m³</small>` : used}</span></td>
           <td data-label="Stanovanje (kWh)"><span>${part("flat")}</span></td>
           <td data-label="Mansarda (kWh)"><span>${part("attic")}</span></td>
           <td data-label="Na prejšnji mesec (kWh)"><span>${m.delta_kwh === null ? "–" : this._signed(m.delta_kwh)}</span></td>
@@ -663,7 +680,7 @@ class GasSplitPanel extends HTMLElement {
     const box = this._dialog;
     const input = (name, label, value) => `<label data-name="${name}">${label}<input name="${name}" inputmode="decimal" autocomplete="off" value="${this._plain(value)}"></label>`;
     box.innerHTML = `<h2></h2><form novalidate>
-      <div class="pair"><label>Datum odčitka<input name="date" type="date" max="${today}" value="${reading ? this._day(at) : ""}"></label>
+      <div class="pair"><label>Datum odčitka<span class="date"><input name="date" inputmode="numeric" autocomplete="off" placeholder="DD/MM/LLLL" value="${reading ? this._date(at) : ""}"><button type="button" aria-label="Odpri koledar"><svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V10h14zm0-12H5V6h14z"/></svg></button><input type="date" tabindex="-1" aria-hidden="true" max="${today}"></span></label>
         ${input("m3", "Stanje plinomera (m³)", reading?.m3)}</div>
       <label class="check"><input type="checkbox" name="monthly" ${!reading || month ? "checked" : ""}><span></span></label>
       <h3 class="bill">Z računa</h3>
@@ -673,6 +690,7 @@ class GasSplitPanel extends HTMLElement {
         ${input("calorific", "Mesečna kurilnost (kWh/Nm³)", month?.calorific_entered)}
         ${input("z", "Pretvorbeni faktor", month?.z_entered)}
         ${input("net", "Znesek brez DDV (€)", month?.net)}</div>
+      <p class="preset bill muted">Kurilnost in faktor sta prednastavljena. Kurilnost se vsak mesec spremeni, zato jo primerjaj z računom.</p>
       <div class="calc bill" aria-live="polite"></div>
       <p class="error" role="alert"></p>
       <div class="actions">${reading ? `<button type="button" class="link delete">Izbriši</button>` : ""}
@@ -680,6 +698,16 @@ class GasSplitPanel extends HTMLElement {
     const form = box.querySelector("form");
     const f = form.elements;
     const error = (text) => (box.querySelector(".error").textContent = text);
+    this._dateField(f.date, box.querySelector(".date button"), box.querySelector(".date input[type=date]"));
+    // Prednastavljena vrednost ostane označena, dokler je ne spremeniš
+    for (const field of [f.calorific, f.z]) {
+      field.dataset.preset = field.value ? "" : "1";
+      field.addEventListener("input", () => (field.dataset.preset = ""));
+      field.addEventListener("change", () => {
+        if (!field.value.trim()) field.dataset.preset = "1";
+        this._preview(box, f, at);
+      });
+    }
     form.addEventListener("input", () => {
       error("");
       this._preview(box, f, at);
@@ -695,17 +723,21 @@ class GasSplitPanel extends HTMLElement {
       const button = box.querySelector(".main");
       if (button.disabled) return;
       const v = this._preview(box, f, at);
-      if (!f.date.value) return error("Izberi datum odčitka.");
+      const date = this._parseDate(f.date.value);
+      if (!date) return error("Datum vpiši kot DD/MM/LLLL, na primer 28/11/2026.");
+      if (date > today) return error("Datum je v prihodnosti.");
       if (v.m3 === null || !(v.m3 >= 0)) return error("Vpiši številko s plinomera, na primer 1234.");
-      const message = { m3: v.m3, date: f.date.value, monthly: f.monthly.checked };
+      const message = { m3: v.m3, date, monthly: f.monthly.checked };
       if (at) message.at = at;
       if (message.monthly) {
         if (Number.isNaN(v.typedStart) || v.typedStart < 0) return error("Začetno stanje ni veljavna številka.");
         if (Number.isNaN(v.end) || (v.end !== null && v.start !== null && v.end < v.start)) return error("Končno stanje ne sme biti nižje od začetnega.");
-        if (v.calorific !== null && !(v.calorific >= 8 && v.calorific <= 15)) return error("Mesečna kurilnost je številka okoli 11,4.");
+        if (v.calorific !== null && !f.calorific.dataset.preset && !(v.calorific >= 8 && v.calorific <= 15)) return error("Mesečna kurilnost je številka okoli 11,4.");
         if (v.z !== null && !(v.z >= 0.5 && v.z <= 1.5)) return error("Pretvorbeni faktor je številka okoli 0,93.");
         if (Number.isNaN(v.net)) return error("Znesek ni veljavna številka.");
-        Object.assign(message, { start_m3: v.typedStart, end_m3: v.end, calorific: v.calorific, z: v.z, net: v.net });
+        Object.assign(message, { start_m3: v.typedStart, end_m3: v.end, z: v.z === v.known_z ? null : v.z, net: v.net });
+        // Dokler ni zneska, računa še ni. Prednastavljena kurilnost se zato ne shrani kot podatek z računa.
+        message.calorific = f.calorific.dataset.preset && v.net === null ? null : v.calorific;
       } else if (month && (month.net !== null || month.end_m3 !== null || month.calorific_entered)) {
         if (!confirm(`S tem odstraniš podatke računa za ${this._month(month.month)}. Nadaljujem?`)) return;
       }
@@ -721,12 +753,38 @@ class GasSplitPanel extends HTMLElement {
     if (target.type === "text") target.select();
   }
 
+  // Brskalnik bi datum pokazal po svojem jeziku, zato je polje besedilo, koledar pa samo za izbiro
+  _dateField(field, button, picker) {
+    const show = (iso) => iso.split("-").reverse().join("/");
+    field.addEventListener("input", (ev) => {
+      let text = field.value.replace(/\/{2,}/g, "/");
+      if (ev.inputType?.startsWith("insert") && field.selectionStart === field.value.length && /^\d{2}(\/\d{2})?$/.test(text)) text += "/";
+      if (text !== field.value) field.value = text;
+    });
+    field.addEventListener("change", () => {
+      const date = this._parseDate(field.value);
+      if (date) field.value = show(date);
+    });
+    picker.addEventListener("input", () => {
+      if (picker.value) field.value = show(picker.value);
+    });
+    button.addEventListener("click", () => {
+      picker.value = this._parseDate(field.value) ?? this._data.today;
+      try {
+        picker.showPicker();
+      } catch (err) {
+        field.focus(); // starejši brskalnik: datum se vpiše
+      }
+    });
+  }
+
   // Med tipkanjem računa tako kot račun in vrne prebrane vrednosti
   _preview(box, f, at) {
-    const { months, grace_days, vat, default_z } = this._data;
+    const { months, grace_days, vat, default_z, default_calorific } = this._data;
     let month = null;
-    if (f.date.value) {
-      const [y, m, d] = f.date.value.split("-").map(Number);
+    const date = this._parseDate(f.date.value);
+    if (date) {
+      const [y, m, d] = date.split("-").map(Number);
       month = new Date(Date.UTC(y, m - 1 - (d <= grace_days ? 1 : 0), 1)).toISOString().slice(0, 7);
     }
     const monthly = f.monthly.checked;
@@ -738,8 +796,8 @@ class GasSplitPanel extends HTMLElement {
     const previous = before.at(-1);
     box.querySelector("[data-name=start]").hidden = !!previous;
     const known = before.findLast((m) => m.z_entered)?.z_entered ?? default_z;
-    f.z.placeholder = this._plain(known);
-    f.calorific.placeholder = "npr. 11,398";
+    if (f.z.dataset.preset) f.z.value = this._plain(known);
+    if (f.calorific.dataset.preset) f.calorific.value = this._plain(before.findLast((m) => m.calorific_entered)?.calorific_entered ?? default_calorific);
 
     const v = {
       m3: this._parse(f.m3.value),
@@ -748,6 +806,7 @@ class GasSplitPanel extends HTMLElement {
       calorific: this._parse(f.calorific.value, false),
       z: this._parse(f.z.value, false),
       net: this._parse(f.net.value),
+      known_z: known,
     };
     v.start = previous ? previous.end_m3 ?? previous.m3 : v.typedStart;
     const ok = (x) => x !== null && !Number.isNaN(x);

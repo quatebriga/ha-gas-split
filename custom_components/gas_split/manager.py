@@ -40,7 +40,9 @@ from .const import (
     CONF_KWH_PER_M3,
     CONF_SOURCES,
     CONF_VAT,
+    DEFAULT_CALORIFIC,
     DEFAULT_CORRECTION,
+    DEFAULT_KWH_PER_M3,
     DEFAULT_VAT,
     DEFAULT_Z,
     DOMAIN,
@@ -258,6 +260,12 @@ class GasSplitManager:
             await self._async_save()
             self.async_update_notification()
 
+    def _default_calorific(self) -> float:
+        """Return the calorific value to suggest until the first bill gives one."""
+        if self.config[CONF_KWH_PER_M3] == DEFAULT_KWH_PER_M3:
+            return DEFAULT_CALORIFIC
+        return round(self.config[CONF_KWH_PER_M3] / DEFAULT_Z, 3)
+
     async def async_overview(self) -> dict[str, Any]:
         """Return all data for the panel."""
         async with self._lock:
@@ -321,6 +329,7 @@ class GasSplitManager:
                 "today": dt_util.as_local(now).date().isoformat(),
                 "vat": vat,
                 "default_z": DEFAULT_Z,
+                "default_calorific": self._default_calorific(),
                 "sensor_fallback": not all(
                     s.startswith("mypyllant:") for s in self.config[CONF_SOURCES]
                 ),
@@ -355,7 +364,7 @@ class GasSplitManager:
         last_day = date.fromisoformat(reminder["last_day"])
         persistent_notification.async_create(
             self.hass,
-            f"Rok za sporočanje stanja je {last_day.day}. {last_day.month}. {last_day.year}. "
+            f"Rok za sporočanje stanja je {last_day:%d/%m/%Y}. "
             "Po roku ponudnik porabo oceni sam. [Vpiši stanje](/gas-split)",
             title="Odčitaj plinomer",
             notification_id=DOMAIN,

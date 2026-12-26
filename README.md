@@ -80,12 +80,21 @@ You can change all of this later under **Settings > Devices & services > Gas Spl
 | Field | Meaning |
 |---|---|
 | **Končno stanje (m³)** | Final meter value on the bill, including the provider's estimate |
-| **Mesečna kurilnost (kWh/Nm³)** | Monthly calorific value |
+| **Mesečna kurilnost (kWh/Nm³)** | Monthly calorific value, prefilled. Compare it with the bill |
+| **Pretvorbeni faktor** | Conversion factor, prefilled. It rarely changes |
 | **Znesek brez DDV (€)** | Amount without VAT |
-| **Pretvorbeni faktor** | Conversion factor, only if it has changed |
+
+The two prefilled values come from the last month that has them. Before that, the app suggests 11.398
+and 0.92993. The calorific value changes every month, so correct it from each bill. It is saved as
+bill data only when you change it or enter the amount.
 
 For the first month you report, the app also asks for **Začetno stanje (m³)** (starting value). This
-is the final value on the previous bill.
+is the final value on the previous bill. If you skip it, select **Vnesi začetno stanje** (Enter
+starting value) in the table.
+
+Dates are shown and entered as DD/MM/YYYY, whatever language your browser uses. You can type
+`28112026`, `28/11/2026` or `28.11.2026`, or use the calendar button. The calendar itself follows
+your browser's language.
 
 Entering the reading in the app does not send it to your provider. Report it to them as usual.
 

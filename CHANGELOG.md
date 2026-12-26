@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+- All dates are shown and entered as DD/MM/YYYY, regardless of the browser's language
+- The calorific value and conversion factor are prefilled from the last known bill
+- New link "Vnesi začetno stanje" (Enter starting value) when the first month has no usage yet
+
 ## 1.3.2
 - The guide is now in English. The app stays in Slovenian and works as before.
 

@@ -1,7 +1,7 @@
 """Constants for Gas Split."""
 
 DOMAIN = "gas_split"
-VERSION = "1.3.2"
+VERSION = "1.4.0"
 
 CONF_KWH_PER_M3 = "kwh_per_m3"
 CONF_CORRECTION = "correction"
@@ -13,6 +13,8 @@ CONF_VAT = "vat"
 DEFAULT_VAT = 22.0
 # "Pretvorbeni faktor v Nm3", used until a bill says otherwise
 DEFAULT_Z = 0.92993
+# Suggested gross calorific value, kWh/Nm3. With DEFAULT_Z it gives DEFAULT_KWH_PER_M3.
+DEFAULT_CALORIFIC = 11.398
 
 # More gas per hour than two household boilers can burn: almost certainly a typo
 MAX_M3_PER_HOUR = 10
