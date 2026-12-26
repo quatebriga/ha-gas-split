@@ -1,7 +1,7 @@
 """Constants for Gas Split."""
 
 DOMAIN = "gas_split"
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 
 CONF_KWH_PER_M3 = "kwh_per_m3"
 CONF_CORRECTION = "correction"

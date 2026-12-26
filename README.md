@@ -22,6 +22,45 @@ V angleškem vmesniku sta to **Add from link** in **Install**.
 Nove različice se pokažejo pod **Nastavitve > Posodobitve**. Po posodobitvi znova zaženi Home Assistant in osveži stran.
 Shranjeni odčitki in računi ostanejo.
 
+## Nastavitve ob namestitvi
+
+### Energija v 1 m³ plina (kWh/m³)
+Pove, koliko kWh energije da en kubični meter plina. Plinomer meri prostornino v m³, ponudnik pa
+obračuna energijo v kWh.
+
+**Izračun z računa:**
+
+> pretvorbeni faktor × mesečna povprečna zgornja kurilnost = kWh na m³
+
+| Podatek | Kje je na računu | Primer |
+|---|---|---|
+| Pretvorbeni faktor v Nm³ | Podatki o porabi zemeljskega plina | 0,93 |
+| Mesečna povprečna zgornja kurilnost (kWh/Nm³) | Preračun iz volumskih enot v kWh | 11,4 |
+| **kWh na m³** | 0,93 × 11,4 | **10,6** |
+
+**Preverjanje:** obračunana količina v kWh, deljena s porabljenimi m³ (stolpec »Razlika«, vse
+vrstice skupaj), mora dati skoraj enako število. Primer: 1.060 kWh ÷ 100 m³ = 10,6.
+
+**Kaj pomenita faktorja**
+- *Pretvorbeni faktor* preračuna izmerjene m³ v normalne kubične metre (Nm³), ker je prostornina
+  plina odvisna od tlaka in temperature. Za isto odjemno mesto se redko spremeni.
+- *Kurilnost* pove, koliko energije vsebuje en Nm³. Spreminja se vsak mesec.
+
+**Kdaj se vrednost uporablja**
+- Dokler pri nobenem mesecu ni vnesena mesečna kurilnost. Potem velja vrednost s tistega računa,
+  za novejše mesece pa zadnja znana.
+- Pri »Vnesi leto« samo za preračun med kWh in m³. Vpisani kWh in zneski ostanejo točni.
+
+Običajno je med 10 in 11. Če dobiš precej drugačno število, preveri, ali si uporabil m³ in ne Nm³.
+
+### Ostala polja
+- **DDV:** prišteje se znesku računa brez DDV. Privzeto 22 %.
+- **Popravek podatkov Vaillanta:** pusti 1. Spremeni ga le, če si Vaillantovo porabo primerjal s
+  plinomerom v času, ko je plin rabil samo Vaillant: kWh s plinomera ÷ kWh, ki jih kaže Vaillant.
+- **Poraba plina iz myVAILLANT:** izpolni se samodejno z dvema viroma, za ogrevanje in toplo vodo.
+
+Vse to lahko pozneje spremeniš v Nastavitve > Naprave in storitve > Gas Split > Nastavi.
+
 ## Vsak mesec
 1. V zadnjih dneh meseca odčitaj plinomer, vpiši stanje in pusti kljukico, da ga sporočaš ponudniku.
 2. Ko pride račun, pri mesecu izberi **Vnesi račun** in prepiši končno stanje, mesečno kurilnost

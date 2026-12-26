@@ -5,16 +5,16 @@
         "title": "Gas Split",
         "description": "Skupni plinomer razdeli med mansardo (Vaillant) in stanovanje (vse ostalo).",
         "data": {
-          "kwh_per_m3": "kWh na m³ plina",
+          "kwh_per_m3": "Energija v 1 m³ plina",
           "vat": "DDV",
           "correction": "Popravek podatkov Vaillanta",
           "sources": "Poraba plina iz myVAILLANT"
         },
         "data_description": {
-          "kwh_per_m3": "Uporablja se samo do prvega vnesenega računa. Na računu je to pretvorbeni faktor × mesečna kurilnost.",
+          "kwh_per_m3": "Koliko kWh energije da en kubični meter plina. Plinomer meri m³, račun pa je v kWh. Izračun z računa: pretvorbeni faktor × mesečna kurilnost, na primer 0,93 × 11,4 = 10,6. Lahko tudi: obračunani kWh ÷ porabljeni m³. To je začetna vrednost. Ko pri mesecu vneseš mesečno kurilnost, velja vrednost s tistega računa.",
           "vat": "Prišteje se znesku računa brez DDV.",
           "correction": "Pusti 1, dokler podatkov Vaillanta ne primerjaš s plinomerom.",
-          "sources": "Izpolni se samodejno. Na seznamu naj bosta »Consumed Primary Energy« za ogrevanje in za toplo vodo, oba z oznako »(hourly)«."
+          "sources": "Izpolni se samodejno. Na seznamu naj bosta »Consumed Primary Energy« za ogrevanje in za toplo vodo, oba z oznako »(hourly)«. Dodatno polje pusti prazno."
         }
       }
     },
@@ -28,16 +28,16 @@
         "title": "Gas Split",
         "description": "Sprememba preračuna vso zgodovino.",
         "data": {
-          "kwh_per_m3": "kWh na m³ plina",
+          "kwh_per_m3": "Energija v 1 m³ plina",
           "vat": "DDV",
           "correction": "Popravek podatkov Vaillanta",
           "sources": "Poraba plina iz myVAILLANT"
         },
         "data_description": {
-          "kwh_per_m3": "Uporablja se samo do prvega vnesenega računa. Na računu je to pretvorbeni faktor × mesečna kurilnost.",
+          "kwh_per_m3": "Koliko kWh energije da en kubični meter plina. Plinomer meri m³, račun pa je v kWh. Izračun z računa: pretvorbeni faktor × mesečna kurilnost, na primer 0,93 × 11,4 = 10,6. Lahko tudi: obračunani kWh ÷ porabljeni m³. To je začetna vrednost. Ko pri mesecu vneseš mesečno kurilnost, velja vrednost s tistega računa.",
           "vat": "Prišteje se znesku računa brez DDV.",
           "correction": "Pusti 1, dokler podatkov Vaillanta ne primerjaš s plinomerom.",
-          "sources": "Izpolni se samodejno. Na seznamu naj bosta »Consumed Primary Energy« za ogrevanje in za toplo vodo, oba z oznako »(hourly)«."
+          "sources": "Izpolni se samodejno. Na seznamu naj bosta »Consumed Primary Energy« za ogrevanje in za toplo vodo, oba z oznako »(hourly)«. Dodatno polje pusti prazno."
         }
       }
     },

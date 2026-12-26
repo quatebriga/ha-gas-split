@@ -1,5 +1,8 @@
 # Spremembe
 
+## 1.3.1
+- Natančnejši opis polja »Energija v 1 m³ plina« in navodila za izračun z računa
+
 ## 1.3.0
 Prva javna izdaja.
 - Delitev skupnega plinomera med stanovanje in mansardo iz podatkov myVAILLANT
