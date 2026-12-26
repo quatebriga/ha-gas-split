@@ -21,8 +21,10 @@ From top to bottom:
 
 On a phone:
 
-<img src="https://raw.githubusercontent.com/quatebriga/ha-gas-split/main/docs/images/phone-overview.png" width="300" alt="The Plin page on a phone: meter reading field and monthly chart">
-<img src="https://raw.githubusercontent.com/quatebriga/ha-gas-split/main/docs/images/phone-bills.png" width="300" alt="The list of bills on a phone, with November open">
+<p>
+  <img src="https://raw.githubusercontent.com/quatebriga/ha-gas-split/main/docs/images/phone-overview.png" width="300" alt="The Plin page on a phone: meter reading field and monthly chart">
+  <img src="https://raw.githubusercontent.com/quatebriga/ha-gas-split/main/docs/images/phone-bills.png" width="300" alt="The list of bills on a phone, with November open">
+</p>
 
 ## Requirements
 - Home Assistant 2026.11 or newer, with the built-in Marketplace. Tested on 2026.12.3.
