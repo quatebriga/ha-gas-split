@@ -4,18 +4,22 @@ Skupni plinomer, dve stanovanji in mesečni računi. Mansardo izračuna iz podat
 vse ostalo na plinomeru je stanovanje.
 
 ## Zahteve
-- Home Assistant s [HACS](https://hacs.xyz). Preizkušeno na različici 2026.12.3.
+- Home Assistant 2026.11 ali novejši z vgrajenim Marketplace. Preizkušeno na različici 2026.12.3.
 - Integracija [myVAILLANT](https://github.com/signalkraft/mypyllant-component) 0.9.17 ali novejša.
 
 ## Namestitev
-1. V HACS klikni tri pike zgoraj desno in izberi **Custom repositories**.
-2. Vpiši `https://github.com/quatebriga/ha-gas-split`, izberi vrsto **Integration** in klikni **Add**.
-3. Poišči **Gas Split**, klikni **Download** in znova zaženi Home Assistant.
+1. Odpri **Nastavitve > Marketplace** in zgoraj desno izberi **Dodaj preko povezave**.
+2. Pri **Povezava do GitHuba** vpiši `https://github.com/quatebriga/ha-gas-split` in izberi
+   **Dodaj**. Če te Home Assistant pozove, najprej poveži GitHub.
+3. Na strani **Gas Split** izberi **Namesti**, preveri različico in potrdi. Nato znova zaženi
+   Home Assistant.
 4. Nastavitve > Naprave in storitve > Dodaj integracijo > **Gas Split**. Vira iz myVAILLANT naj
    imata oznako »(hourly)«.
 5. V stranski vrstici odpri **Plin**.
 
-Nove različice ponudi HACS. Po posodobitvi znova zaženi Home Assistant in osveži stran.
+V angleškem vmesniku sta to **Add from link** in **Install**.
+
+Nove različice se pokažejo pod **Nastavitve > Posodobitve**. Po posodobitvi znova zaženi Home Assistant in osveži stran.
 Shranjeni odčitki in računi ostanejo.
 
 ## Vsak mesec
