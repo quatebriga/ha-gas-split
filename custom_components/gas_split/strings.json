@@ -1,0 +1,48 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Gas Split",
+        "description": "Skupni plinomer razdeli med mansardo (Vaillant) in stanovanje (vse ostalo).",
+        "data": {
+          "kwh_per_m3": "kWh na m³ plina",
+          "vat": "DDV",
+          "correction": "Popravek podatkov Vaillanta",
+          "sources": "Poraba plina iz myVAILLANT"
+        },
+        "data_description": {
+          "kwh_per_m3": "Uporablja se samo do prvega vnesenega računa. Na računu je to pretvorbeni faktor × mesečna kurilnost.",
+          "vat": "Prišteje se znesku računa brez DDV.",
+          "correction": "Pusti 1, dokler podatkov Vaillanta ne primerjaš s plinomerom.",
+          "sources": "Izpolni se samodejno. Na seznamu naj bosta »Consumed Primary Energy« za ogrevanje in za toplo vodo, oba z oznako »(hourly)«."
+        }
+      }
+    },
+    "error": {
+      "no_source": "Izberi vsaj en podatek o porabi plina iz myVAILLANT."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Gas Split",
+        "description": "Sprememba preračuna vso zgodovino.",
+        "data": {
+          "kwh_per_m3": "kWh na m³ plina",
+          "vat": "DDV",
+          "correction": "Popravek podatkov Vaillanta",
+          "sources": "Poraba plina iz myVAILLANT"
+        },
+        "data_description": {
+          "kwh_per_m3": "Uporablja se samo do prvega vnesenega računa. Na računu je to pretvorbeni faktor × mesečna kurilnost.",
+          "vat": "Prišteje se znesku računa brez DDV.",
+          "correction": "Pusti 1, dokler podatkov Vaillanta ne primerjaš s plinomerom.",
+          "sources": "Izpolni se samodejno. Na seznamu naj bosta »Consumed Primary Energy« za ogrevanje in za toplo vodo, oba z oznako »(hourly)«."
+        }
+      }
+    },
+    "error": {
+      "no_source": "Izberi vsaj en podatek o porabi plina iz myVAILLANT."
+    }
+  }
+}

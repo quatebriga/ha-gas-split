@@ -1,0 +1,24 @@
+{
+  "domain": "gas_split",
+  "name": "Gas Split",
+  "after_dependencies": [
+    "mypyllant"
+  ],
+  "codeowners": [
+    "@quatebriga"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom",
+    "recorder",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/quatebriga/ha-gas-split#readme",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/quatebriga/ha-gas-split/issues",
+  "single_config_entry": true,
+  "version": "1.3.0"
+}
