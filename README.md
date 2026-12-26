@@ -6,6 +6,24 @@ data. Everything else on the meter belongs to the flat.
 The app itself is in Slovenian. This guide shows its labels in **bold**, with the English meaning in
 brackets where needed. Home Assistant menus are given in English.
 
+## What it looks like
+All pictures come from the real app, version 1.4.0, in a test Home Assistant. The readings and
+amounts are made up.
+
+<img src="https://raw.githubusercontent.com/quatebriga/ha-gas-split/main/docs/images/overview.png" width="900" alt="The Plin page on a computer: meter reading field, monthly chart and the list of bills">
+
+From top to bottom:
+- **Stanje plinomera** (meter reading): type the value from the meter and select **Shrani** (Save).
+- **Poraba po mesecih** (use by month): **Stanovanje** (flat) is blue, **Mansarda** (attic) is
+  orange. Switch between kWh, m³ and €.
+- **Računi** (bills): each month's use and amount, split between the apartments. Open a month to see
+  the same steps as on the bill.
+
+On a phone:
+
+<img src="https://raw.githubusercontent.com/quatebriga/ha-gas-split/main/docs/images/phone-overview.png" width="300" alt="The Plin page on a phone: meter reading field and monthly chart">
+<img src="https://raw.githubusercontent.com/quatebriga/ha-gas-split/main/docs/images/phone-bills.png" width="300" alt="The list of bills on a phone, with November open">
+
 ## Requirements
 - Home Assistant 2026.11 or newer, with the built-in Marketplace. Tested on 2026.12.3.
 - The [myVAILLANT](https://github.com/signalkraft/mypyllant-component) integration, 0.9.17 or newer.
@@ -84,6 +102,11 @@ You can change all of this later under **Settings > Devices & services > Gas Spl
 | **Pretvorbeni faktor** | Conversion factor, prefilled. It rarely changes |
 | **Znesek brez DDV (€)** | Amount without VAT |
 
+<img src="https://raw.githubusercontent.com/quatebriga/ha-gas-split/main/docs/images/enter-bill.png" width="420" alt="The window for entering a bill, with the calculated kWh and the amount including VAT">
+
+The grey box at the bottom shows the calculated kWh and the amount with VAT, so you can compare them
+with the bill before you save.
+
 The two prefilled values come from the last month that has them. Before that, the app suggests 11.398
 and 0.92993. The calorific value changes every month, so correct it from each bill. It is saved as
 bill data only when you change it or enter the amount.
@@ -107,6 +130,8 @@ from the bill:
 You can paste a column from a spreadsheet into the first field. The app calculates VAT and the split
 between the apartments.
 
+<img src="https://raw.githubusercontent.com/quatebriga/ha-gas-split/main/docs/images/enter-year.png" width="420" alt="The window for entering a whole year of bills">
+
 ## Vaillant data
 - The app reads this year's monthly totals through the myVAILLANT integration. The first read is
   about 90 seconds after startup. After that it reads only when something is missing, at most once a
@@ -122,6 +147,11 @@ between the apartments.
   deadline passes.
 - Only administrators see the pop-up window. All users see the message under Notifications.
 - The number of days is `REMIND_DAYS_BEFORE` in `const.py`.
+
+<img src="https://raw.githubusercontent.com/quatebriga/ha-gas-split/main/docs/images/reminder.png" width="420" alt="The reminder window: Odčitaj plinomer">
+
+The window **Odčitaj plinomer** (Read the gas meter) shows the deadline and the days left. Select
+**Vpiši stanje** (Enter reading) to open the app, or **Pozneje** (Later) to close it.
 
 ## How it calculates
 - Billed kWh = (final value - starting value) × conversion factor × calorific value
