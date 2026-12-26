@@ -1,110 +1,138 @@
-# Gas Split za Home Assistant
+# Gas Split for Home Assistant
 
-Skupni plinomer, dve stanovanji in mesečni računi. Mansardo izračuna iz podatkov myVAILLANT,
-vse ostalo na plinomeru je stanovanje.
+One shared gas meter, two apartments, one monthly bill. The attic's gas use comes from myVAILLANT
+data. Everything else on the meter belongs to the flat.
 
-## Zahteve
-- Home Assistant 2026.11 ali novejši z vgrajenim Marketplace. Preizkušeno na različici 2026.12.3.
-- Integracija [myVAILLANT](https://github.com/signalkraft/mypyllant-component) 0.9.17 ali novejša.
+The app itself is in Slovenian. This guide shows its labels in **bold**, with the English meaning in
+brackets where needed. Home Assistant menus are given in English.
 
-## Namestitev
-1. Odpri **Nastavitve > Marketplace** in zgoraj desno izberi **Dodaj preko povezave**.
-2. Pri **Povezava do GitHuba** vpiši `https://github.com/quatebriga/ha-gas-split` in izberi
-   **Dodaj**. Če te Home Assistant pozove, najprej poveži GitHub.
-3. Na strani **Gas Split** izberi **Namesti**, preveri različico in potrdi. Nato znova zaženi
-   Home Assistant.
-4. Nastavitve > Naprave in storitve > Dodaj integracijo > **Gas Split**. Vira iz myVAILLANT naj
-   imata oznako »(hourly)«.
-5. V stranski vrstici odpri **Plin**.
+## Requirements
+- Home Assistant 2026.11 or newer, with the built-in Marketplace. Tested on 2026.12.3.
+- The [myVAILLANT](https://github.com/signalkraft/mypyllant-component) integration, 0.9.17 or newer.
 
-V angleškem vmesniku sta to **Add from link** in **Install**.
+## Installation
+1. Open **Settings > Marketplace** and select **Add from link** at the top right.
+2. In **GitHub link**, enter `https://github.com/quatebriga/ha-gas-split` and select **Add**. If
+   Home Assistant asks you to, connect GitHub first.
+3. On the **Gas Split** page, select **Install**, check the version and confirm. Then restart Home
+   Assistant.
+4. Go to **Settings > Devices & services > Add integration > Gas Split**. The fields are explained
+   under [Setup fields](#setup-fields).
+5. Open **Plin** (Gas) in the sidebar.
 
-Nove različice se pokažejo pod **Nastavitve > Posodobitve**. Po posodobitvi znova zaženi Home Assistant in osveži stran.
-Shranjeni odčitki in računi ostanejo.
+New versions appear under **Settings > Updates**. After an update, restart Home Assistant and
+refresh the page. Saved readings and bills are kept.
 
-## Nastavitve ob namestitvi
+## Setup fields
 
-### Energija v 1 m³ plina (kWh/m³)
-Pove, koliko kWh energije da en kubični meter plina. Plinomer meri prostornino v m³, ponudnik pa
-obračuna energijo v kWh.
+### Energija v 1 m³ plina (energy in 1 m³ of gas, kWh/m³)
+How many kWh of energy one cubic metre of gas gives. The meter measures volume in m³, but the
+provider charges for energy in kWh.
 
-**Izračun z računa:**
+**Calculate it from your bill:**
 
-> pretvorbeni faktor × mesečna povprečna zgornja kurilnost = kWh na m³
+> conversion factor × monthly average gross calorific value = kWh per m³
 
-| Podatek | Kje je na računu | Primer |
+| Value | Name on the bill | Section of the bill | Example |
+|---|---|---|---|
+| Conversion factor to Nm³ | Pretvorbeni faktor v Nm³ | Podatki o porabi zemeljskega plina | 0.93 |
+| Gross calorific value (kWh/Nm³) | Mesečna povprečna zgornja kurilnost | Preračun iz volumskih enot v kWh | 11.4 |
+| **kWh per m³** | not shown | 0.93 × 11.4 | **10.6** |
+
+**Check the result:** divide the billed kWh by the m³ used (the "Razlika" column, all rows added
+together). You should get almost the same number. Example: 1,060 kWh ÷ 100 m³ = 10.6.
+
+**What the two factors mean**
+- The *conversion factor* turns measured m³ into normal cubic metres (Nm³), because gas volume
+  depends on pressure and temperature. It rarely changes for the same metering point.
+- The *calorific value* is the energy in one Nm³. It changes every month.
+
+**When the app uses this field**
+- Until you enter a monthly calorific value for any month. From then on, each month uses the value
+  from its own bill, and newer months use the last known value.
+- In **Vnesi leto** (Enter year), only to convert between kWh and m³. The kWh and amounts you type
+  stay exact.
+
+The result is usually between 10 and 11. If yours is very different, check that you used m³ and not
+Nm³.
+
+### Other fields
+| Field | Meaning | What to enter |
 |---|---|---|
-| Pretvorbeni faktor v Nm³ | Podatki o porabi zemeljskega plina | 0,93 |
-| Mesečna povprečna zgornja kurilnost (kWh/Nm³) | Preračun iz volumskih enot v kWh | 11,4 |
-| **kWh na m³** | 0,93 × 11,4 | **10,6** |
+| **DDV** | VAT, added to the bill amount without VAT | 22 % by default |
+| **Popravek podatkov Vaillanta** | Correction of the Vaillant data | Leave it at 1 |
+| **Poraba plina iz myVAILLANT** | Gas use from myVAILLANT | Filled in automatically |
 
-**Preverjanje:** obračunana količina v kWh, deljena s porabljenimi m³ (stolpec »Razlika«, vse
-vrstice skupaj), mora dati skoraj enako število. Primer: 1.060 kWh ÷ 100 m³ = 10,6.
+- Change the Vaillant correction only after comparing Vaillant with the gas meter over a period when
+  only the Vaillant boiler used gas: kWh from the meter ÷ kWh shown by Vaillant.
+- The myVAILLANT list should hold two "Consumed Primary Energy" sources, one for heating and one for
+  domestic hot water, both marked "(hourly)". Leave the extra empty field blank.
 
-**Kaj pomenita faktorja**
-- *Pretvorbeni faktor* preračuna izmerjene m³ v normalne kubične metre (Nm³), ker je prostornina
-  plina odvisna od tlaka in temperature. Za isto odjemno mesto se redko spremeni.
-- *Kurilnost* pove, koliko energije vsebuje en Nm³. Spreminja se vsak mesec.
+You can change all of this later under **Settings > Devices & services > Gas Split > Configure**.
 
-**Kdaj se vrednost uporablja**
-- Dokler pri nobenem mesecu ni vnesena mesečna kurilnost. Potem velja vrednost s tistega računa,
-  za novejše mesece pa zadnja znana.
-- Pri »Vnesi leto« samo za preračun med kWh in m³. Vpisani kWh in zneski ostanejo točni.
+## Every month
+1. In the last days of the month, read the meter and type the value into **Stanje plinomera (m³)**
+   (meter reading). Keep **To stanje sporočam ponudniku** (I am reporting this reading to the
+   provider) ticked and select **Shrani** (Save). The date is added automatically.
+2. When the bill arrives, select **Vnesi račun** (Enter bill) next to the month and copy these
+   values:
 
-Običajno je med 10 in 11. Če dobiš precej drugačno število, preveri, ali si uporabil m³ in ne Nm³.
+| Field | Meaning |
+|---|---|
+| **Končno stanje (m³)** | Final meter value on the bill, including the provider's estimate |
+| **Mesečna kurilnost (kWh/Nm³)** | Monthly calorific value |
+| **Znesek brez DDV (€)** | Amount without VAT |
+| **Pretvorbeni faktor** | Conversion factor, only if it has changed |
 
-### Ostala polja
-- **DDV:** prišteje se znesku računa brez DDV. Privzeto 22 %.
-- **Popravek podatkov Vaillanta:** pusti 1. Spremeni ga le, če si Vaillantovo porabo primerjal s
-  plinomerom v času, ko je plin rabil samo Vaillant: kWh s plinomera ÷ kWh, ki jih kaže Vaillant.
-- **Poraba plina iz myVAILLANT:** izpolni se samodejno z dvema viroma, za ogrevanje in toplo vodo.
+For the first month you report, the app also asks for **Začetno stanje (m³)** (starting value). This
+is the final value on the previous bill.
 
-Vse to lahko pozneje spremeniš v Nastavitve > Naprave in storitve > Gas Split > Nastavi.
+Entering the reading in the app does not send it to your provider. Report it to them as usual.
 
-## Vsak mesec
-1. V zadnjih dneh meseca odčitaj plinomer, vpiši stanje in pusti kljukico, da ga sporočaš ponudniku.
-2. Ko pride račun, pri mesecu izberi **Vnesi račun** in prepiši končno stanje, mesečno kurilnost
-   in znesek brez DDV. Pretvorbeni faktor vpiši samo, če se spremeni.
+## Earlier bills
+**Vnesi leto** (Enter year) opens a table for the whole year. For each month, copy these two values
+from the bill:
+- "Količina v kWh" (quantity in kWh). You can switch the unit and enter m³ instead.
+- "Skupaj obračunano brez DDV" (total charged without VAT).
 
-Pri prvem sporočenem mesecu te aplikacija vpraša še za začetno stanje. To je končno stanje s
-prejšnjega računa.
+You can paste a column from a spreadsheet into the first field. The app calculates VAT and the split
+between the apartments.
 
-## Računi za nazaj
-**Vnesi leto** odpre tabelo za celo leto. Za vsak mesec prepiši »Količina v kWh« in »Skupaj
-obračunano brez DDV«. Porabo lahko vpišeš tudi v m³. Stolpec iz preglednice lahko prilepiš v
-prvo polje. DDV in delitev med stanovanji se izračunata sama.
+## Vaillant data
+- The app reads this year's monthly totals through the myVAILLANT integration. The first read is
+  about 90 seconds after startup. After that it reads only when something is missing, at most once a
+  day.
+- A whole year takes two requests. Daily values are read only to fill gaps between readings.
+- Data exists only from the time the internet module was connected to Vaillant.
+- If the data covers at least half of a month, the rest is estimated from the average and marked ≈.
+  With less than that, the month is not split.
 
-## Podatki Vaillanta
-- Aplikacija sama prebere mesečne seštevke za tekoče leto prek integracije myVAILLANT. Prvič
-  približno 90 sekund po zagonu, potem samo, kadar kaj manjka, in največ enkrat na dan.
-- Za celo leto sta potrebni dve zahtevi. Dnevne vrednosti bere samo za luknje med odčitki.
-- Podatki obstajajo šele od takrat, ko je bil internetni modul povezan z Vaillantom.
-- Če podatki pokrivajo vsaj polovico meseca, je preostanek ocenjen po povprečju (oznaka ≈).
-  Pri manjšem deležu mesec ni razdeljen.
+## Reminder
+- It starts 4 days before the last day of the month and appears every time you open Home Assistant.
+- It stops once you save a reading with **To stanje sporočam ponudniku** ticked, or when the
+  deadline passes.
+- Only administrators see the pop-up window. All users see the message under Notifications.
+- The number of days is `REMIND_DAYS_BEFORE` in `const.py`.
 
-## Opomnik
-- Začne se 4 dni pred zadnjim dnem v mesecu in se ponovi ob vsakem odprtju Home Assistanta.
-- Ugasne, ko shraniš stanje s kljukico »To stanje sporočam ponudniku«, ali ko rok poteče.
-- Okno vidijo samo skrbniki. Obvestilo pod Obvestila vidijo vsi uporabniki.
-- Število dni je v `const.py` kot `REMIND_DAYS_BEFORE`.
+## How it calculates
+- Billed kWh = (final value - starting value) × conversion factor × calorific value
+- Estimate = final value on the bill - your reading
+- Use per apartment is measured between two readings, without the estimate
+- **Mansarda** (attic) = Vaillant
+- **Stanovanje** (flat) = total use - Vaillant (the Riello boiler and any other gas appliance)
+- The bill including VAT is split by each apartment's share of the kWh used
 
-## Kako računa
-- Obračunano = (končno - začetno stanje) × pretvorbeni faktor × mesečna kurilnost
-- Ocena = končno stanje na računu - tvoj odčitek
-- Poraba po stanovanjih je izmerjena med dvema odčitkoma, brez ocene
-- Stanovanje = poraba - Vaillant (Riello in morebitna druga plinska trošila)
-- Račun z DDV se razdeli po deležu porabljenih kWh
+A reading taken from the 1st to the 5th of a month counts towards the previous month.
 
-Odčitek od 1. do 5. dne v mesecu se šteje k prejšnjemu mesecu.
+## Good to know
+- You can edit or delete any month or reading at any time, using **Uredi** (Edit) and **Izbriši**
+  (Delete).
+- If the gas meter is replaced, a new, lower value cannot be entered.
+- Data is stored in `/config/.storage/gas_split` and is included in Home Assistant backups.
 
-## Dobro je vedeti
-- Vsak mesec in odčitek lahko kadar koli urediš ali izbrišeš.
-- Ob menjavi plinomera nižjega novega stanja ni mogoče vpisati.
-- Podatki so v `/config/.storage/gas_split` in so del varnostnih kopij Home Assistanta.
+## Privacy
+Readings and bills are stored only in your Home Assistant. Do not upload bills, passwords or
+screenshots with personal data to this repository, including when you report a problem.
 
-## Zasebnost
-Odčitki in računi so shranjeni samo v tvojem Home Assistantu. V ta repozitorij ne nalagaj računov,
-gesel ali posnetkov z osebnimi podatki, tudi ne ob prijavi napake.
-
-## Licenca
-MIT. Projekt ni povezan s podjetjem Vaillant.
+## Licence
+MIT. This project is not affiliated with Vaillant.

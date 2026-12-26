@@ -1,13 +1,17 @@
-# Spremembe
+# Changelog
+
+## 1.3.2
+- The guide is now in English. The app stays in Slovenian and works as before.
 
 ## 1.3.1
-- Natančnejši opis polja »Energija v 1 m³ plina« in navodila za izračun z računa
+- Clearer description of the field "Energija v 1 m³ plina" (energy in 1 m³ of gas), with
+  instructions for calculating it from the bill
 
 ## 1.3.0
-Prva javna izdaja.
-- Delitev skupnega plinomera med stanovanje in mansardo iz podatkov myVAILLANT
-- Mesečni računi s pretvorbo m³ v kWh, oceno ponudnika in DDV
-- Vnos računov za celo leto naenkrat
-- Samodejno branje mesečne in dnevne zgodovine Vaillanta
-- Stolpični graf po mesecih in stanovanjih v kWh, m³ ali €
-- Opomnik za odčitek 4 dni pred koncem meseca
+First public release.
+- Splits a shared gas meter between the flat and the attic using myVAILLANT data
+- Monthly bills with m³ to kWh conversion, the provider's estimate and VAT
+- Entry of a whole year of bills at once
+- Automatic reading of Vaillant's monthly and daily history
+- Column chart by month and apartment in kWh, m³ or €
+- Meter reading reminder 4 days before the end of the month
